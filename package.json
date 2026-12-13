@@ -1,0 +1,27 @@
+{
+  "name": "opencode-muse-avatar",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@opencode/plugin": "^2.5.1",
+    "solid-js": "1.9",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6",
+    "vite-plugin-solid": "^2.11.17"
+  },
+  "description": "OpenCode デスクトップのサイドパネルに、AI の状態で動くアバターの動画を出すプラグイン",
+  "license": "MIT",
+  "scripts": {
+    "build": "vite build",
+    "check": "tsc -p ."
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "exports": {
+    "./gui-experimental": "./dist/gui-experimental.cjs",
+    "./package.json": "./package.json"
+  }
+}

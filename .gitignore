@@ -1,0 +1,5 @@
+node_modules/
+dist/
+# アバターの動画は入れない
+*.mp4
+*.webm
