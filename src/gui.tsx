@@ -30,6 +30,7 @@ const definition = Plugin.define({
     prefs: { schema: Schema.Struct({ who: Schema.String }), initial: { who: "" }, scope: "global" },
   },
   setup(ctx) {
+    // アバターがまだ見つからないときに出す名前。見つかれば、アバターごとの名前を出す。
     const NAME = typeof ctx.options.name === "string" && ctx.options.name ? ctx.options.name : "Po"
     const AUTO_OPEN = ctx.options.autoOpen !== false
     const key = `${ctx.id}:avatar`
@@ -54,7 +55,7 @@ const definition = Plugin.define({
     }
     onCleanup(() => cache.forEach((url) => void url.then(URL.revokeObjectURL, () => {})))
 
-    const [list, setList] = createSignal<readonly { who: string; clips: readonly string[] }[]>([])
+    const [list, setList] = createSignal<readonly { who: string; name: string; clips: readonly string[] }[]>([])
     const [folder, setFolder] = createSignal("")
     const load = () => {
       void avatars.list({ signal: ctx.signal }).then(setList, (error: unknown) => {
@@ -69,6 +70,7 @@ const definition = Plugin.define({
       const all = list()
       return all.find((a) => a.who === ctx.stores.prefs.value.who) ?? all[0]
     }
+    const title = () => current()?.name ?? NAME
     const nextAvatar = () => {
       const all = list()
       if (all.length < 2) return
@@ -206,7 +208,7 @@ const definition = Plugin.define({
                 )}
               </For>
             </div>
-            <div class="name">{NAME}</div>
+            <div class="name">{title()}</div>
             <div class="status">{status() || "待機中"}</div>
             <Show when={tokens()}>
               {(t) => (
@@ -226,13 +228,18 @@ const definition = Plugin.define({
     }
 
     // 固定タブ：開いているかどうかに関係なく、いつも一覧に載せる（載っていないタブは開けないため）。
-    const tab: PanelTab = { id: "avatar", title: NAME, pinned: true, closable: false }
+    // タブの名前は今のアバターに合わせる。名前ごとに同じタブを使い回す。
+    const tabs = new Map<string, PanelTab>()
+    const tabFor = (name: string) => {
+      if (!tabs.has(name)) tabs.set(name, { id: "avatar", title: name, pinned: true, closable: false })
+      return tabs.get(name)!
+    }
     ctx.add(Style, css)
     ctx.add(Panel, {
       id: "avatar",
       region: "side",
       width: 380,
-      list: () => [tab],
+      list: () => [tabFor(title())],
       render: (props) => <View session={props.session} />,
     })
 
@@ -240,10 +247,10 @@ const definition = Plugin.define({
       const session = ctx.sessions.current()
       if (session) ctx.layout.open(key, session, { tab: "select" })
     }
-    ctx.add(MenuItem, { menu: "session.panel", id: "open", title: NAME, description: "アバター", run: open })
+    ctx.add(MenuItem, { menu: "session.panel", id: "open", title: "アバター", description: "アバターを表示", run: open })
     ctx.add(Command, {
       id: "open",
-      title: `${NAME} を表示`,
+      title: "アバターを表示",
       keywords: "avatar muse アバター",
       slash: { name: "avatar" },
       run: open,

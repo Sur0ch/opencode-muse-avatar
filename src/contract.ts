@@ -3,9 +3,9 @@ import { Ipc } from "@opencode/plugin/gui"
 
 const spec = {
   methods: {
-    /** アバターのフォルダ名と、それぞれにある動画の名前。 */
+    /** アバターのフォルダ名、出す名前（name.txt、なければフォルダ名）、それぞれにある動画の名前。 */
     list: {
-      output: Schema.Array(Schema.Struct({ who: Schema.String, clips: Schema.Array(Schema.String) })),
+      output: Schema.Array(Schema.Struct({ who: Schema.String, name: Schema.String, clips: Schema.Array(Schema.String) })),
     },
     /** 1本の動画を data URL で返す。 */
     clip: {

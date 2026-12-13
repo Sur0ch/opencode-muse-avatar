@@ -16,6 +16,14 @@ export function main(ctx: MainContext) {
   const given = typeof ctx.options.folder === "string" ? ctx.options.folder : ""
   const root = given || path.join(os.homedir(), ".config", "opencode", "muse-avatar")
 
+  // フォルダに name.txt があれば、その1行目を名前にする。なければフォルダ名。
+  const nameOf = (who: string) => {
+    const file = path.join(root, who, "name.txt")
+    if (!fs.existsSync(file)) return who
+    const first = fs.readFileSync(file, "utf8").replace(/^\uFEFF/, "").split(/\r?\n/)[0].trim().slice(0, 40)
+    return first || who
+  }
+
   const list = () => {
     if (!fs.existsSync(root)) return []
     return fs
@@ -23,6 +31,7 @@ export function main(ctx: MainContext) {
       .filter((who) => fs.statSync(path.join(root, who)).isDirectory())
       .map((who) => ({
         who,
+        name: nameOf(who),
         clips: fs
           .readdirSync(path.join(root, who))
           .filter((file) => CLIP.test(file))
