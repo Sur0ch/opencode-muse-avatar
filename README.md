@@ -48,7 +48,7 @@ npm run build
 
 ```json
 "plugins": [
-  { "package": "./plugins/muse-avatar", "options": { "name": "るな" } }
+  { "package": "./plugins/muse-avatar", "options": { "name": "Code" } }
 ]
 ```
 
